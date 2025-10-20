@@ -15,27 +15,31 @@ import {
   FormLabel,
   Icon,
   Input,
-  Radio,
   Switch,
   Tag,
   Text,
   Textarea,
+  List,
+  ListItem,
   useToast,
 } from "@chakra-ui/react";
 import { isEmpty } from "lodash";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { getOpened } from "../../utils/getOpened";
 import { moneyFormat } from "../../utils/moneyFormat";
 import { connect } from "react-redux";
 import { saboresActions } from "../../store/actions";
 import { Loading } from "../Loading";
-import { FiCheck, FiSearch } from "react-icons/fi";
+import {
+  FiCheckSquare,
+  FiSearch,
+} from "react-icons/fi";
 import { MdClose } from "react-icons/md";
-import { FooterProduct } from "../FooterProduct";
 import { addCart } from "../../utils/addCart";
 import { useRouter } from "next/router";
-import Swal from 'sweetalert2';
+import Swal from "sweetalert2";
 import Image from "next/image";
+import FooterProduct from "../FooterProduct/FooterProduct";
 
 function InfoProduct({ subdomain, data, productData, sabores, getAll }) {
   const toast = useToast();
@@ -59,6 +63,16 @@ function InfoProduct({ subdomain, data, productData, sabores, getAll }) {
   const [searchFlavors, setSearchFlavors] = useState(false);
   const [searchTermFlavor, setSearchTermFlavor] = useState("");
   const router = useRouter();
+  const ingredientItems = useMemo(() => {
+    if (!dt?.detalhe) {
+      return [];
+    }
+
+    return dt.detalhe
+      .split(/,|\./)
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+  }, [dt?.detalhe]);
 
   useEffect(() => {
     if (!isEmpty(productData)) {
@@ -149,7 +163,6 @@ function InfoProduct({ subdomain, data, productData, sabores, getAll }) {
         });
       });
     }
-
 
     if (gpAdicionais.length > 0) {
       let adc = [];
@@ -389,122 +402,214 @@ function InfoProduct({ subdomain, data, productData, sabores, getAll }) {
   };
 
   return (
-    <>
-      <Container maxW="4xl" centerContent mt="70px" mb={["130px", "121px"]}>
-        <Box
-          w="100%"
-          mt="19px"
-          border="1px solid #CECECE"
-          bg="white"
-          borderRadius="20px"
-          padding={["30px 20px", "50px 63px"]}
-        >
-          <Flex
-            alignItems="center"
-            flexWrap={["wrap", "initial"]}
-            justifyContent="left"
-            mb={["20px", "50px"]}
+    <Box bg="#F5F6FA" minH="100vh" py={["12px", "28px"]}>
+      <Container
+        maxW="container.md"
+        px={[4, 6]}
+        mt={["84px", "96px"]}
+        mb={["140px", "160px"]}
+        centerContent
+      >
+        <Box w="100%" mt={["12px", "20px"]}>
+          <Box
+            borderRadius="32px"
+            bg="#FFFFFF"
+            boxShadow="0px 32px 64px rgba(15, 23, 42, 0.14)"
+            overflow="hidden"
           >
-            <Image
-              className="imgViewProduct"
-              src={dt?.foto_destaque}
-              width={365}
-              height={374}
-              style={{
-                borderRadius: "20px",
-                display: "block",
-                border: "1px solid #D4D4D4",
-                boxShadow: "0px 0px 4px 0px rgba(0, 0, 0, 0.25)",
-                objectFit: "cover",
-                height: 374,
-                minWidth: 365,
-              }}
-              objectFit="cover"
-              objectPosition="center"
-              alt={dt?.descricao}
-              loader={({ src }) => {
-                return src;
-              }}
-            />
-
             <Box
-              ml={["0px", "47px"]}
-              mt={["20px", "0px"]}
-              textAlign={["center", "initial"]}
-              w={["100%", ""]}
+              position="relative"
+              bg="#F6F6F8"
+              px={["16px", "36px"]}
+              py={["32px", "48px"]}
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
             >
-              <Text
-                fontSize={["18px", "24px"]}
-                fontWeight={600}
-                color="#000"
-                letterSpacing="0.5px"
-              >
-                {dt?.descricao}
-              </Text>
-              {dt.tag && (
-                <Tag mt={1} bg={data?.primary_color} color="white">
-                  {dt.tag}
-                </Tag>
-              )}
-
-              <Text
-                mt="10px"
-                fontSize={["14px", "16px"]}
-                color="#313131"
-                fontWeight={400}
-                letterSpacing="0.5px"
-              >
-                {dt?.detalhe}
-              </Text>
-
-              <Text
-                mt="12px"
-                fontSize={["18px", "24px"]}
-                color="#000"
-                fontWeight={400}
+              <Box
+                w="100%"
+                maxW={["320px", "460px"]}
                 display="flex"
-                alignItems="center"
-                gap="8px"
-                justifyContent={["center", "normal"]}
+                justifyContent="center"
               >
-                {dt.tamanhos && <Text as="span">De: </Text>}
-
-                {["P", "O"].indexOf(dt.tipo) > -1 && (
-                  <Text
-                    as="span"
-                    color="rgb(80, 167, 115)"
-                    display="flex"
-                    alignItems="center"
-                    gap="4px"
-                  >
-                    {moneyFormat.format(dt.valor_de || 0)}{" "}
-                    <Text color="rgb(113, 113, 113)">até: </Text>
-                    {moneyFormat.format(dt.valor_ate || 0)}
-                  </Text>
-                )}
-                <Text as="span" color="rgb(80, 167, 115)">
-                  {["P", "O"].indexOf(dt.tipo) === -1 &&
-                    (dt?.em_promocao == false || !dt?.em_promocao
-                      ? moneyFormat.format(dt?.valor || 0)
-                      : moneyFormat.format(dt?.valor_Promocao || 0))}
-                </Text>
-                {["P", "O"].indexOf(dt.tipo) === -1 &&
-                dt?.em_promocao == true ? (
-                  <Text
-                    textDecoration="line-through"
-                    color="rgb(113, 113, 113)"
-                  >
-                    {dt?.em_promocao == true &&
-                      moneyFormat.format(dt?.valor || 0)}
-                  </Text>
+                {dt?.foto_destaque ? (
+                  <Image
+                    className="imgViewProduct"
+                    src={dt?.foto_destaque}
+                    width={460}
+                    height={340}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
+                    }}
+                    alt={dt?.descricao}
+                    loader={({ src }) => src}
+                  />
                 ) : (
-                  ""
+                  <Box
+                    w="100%"
+                    h="100%"
+                    minH={["220px", "320px"]}
+                    bg="#E4E6ED"
+                    borderRadius="28px"
+                  />
                 )}
-              </Text>
+              </Box>
             </Box>
-          </Flex>
 
-          {gpTamanhos.length > 0 && (
+            <Box px={["24px", "44px"]} py={["28px", "44px"]}>
+              <Flex
+                align="center"
+                justify={["center", "flex-start"]}
+                gap="12px"
+                mb="20px"
+              >
+                {data?.logo_home && (
+                  <Image
+                    src={data?.logo_home}
+                    width={40}
+                    height={40}
+                    alt={data?.nome || "Logo do estabelecimento"}
+                    style={{ borderRadius: "50%" }}
+                    loader={({ src }) => src}
+                  />
+                )}
+                {data?.nome && (
+                  <Text fontSize="sm" color="#7A7C85" fontWeight={600}>
+                    {data?.nome}
+                  </Text>
+                )}
+              </Flex>
+
+              <Box textAlign={["center", "left"]}>
+                <Text
+                  fontSize={["26px", "34px"]}
+                  fontWeight={700}
+                  color="#1F1F1F"
+                  letterSpacing="0.4px"
+                >
+                  {dt?.descricao}
+                </Text>
+                {dt.tag && (
+                  <Tag
+                    mt={4}
+                    bg={data?.primary_color}
+                    color="white"
+                    borderRadius="full"
+                    px={3}
+                    py={1}
+                    fontSize="xs"
+                    fontWeight={600}
+                    display="inline-block"
+                  >
+                    {dt.tag}
+                  </Tag>
+                )}
+              </Box>
+
+              <FooterProduct
+                productData={productData}
+                data={data}
+                disable={disable}
+                handleItemOrder={handleItemOrder}
+                opened={opened}
+                total={total}
+                setTotal={setTotal}
+                setCount={setCount}
+                count={count}
+                totalUnity={totalUnity}
+              >
+                <Box mt={["24px", "28px"]} textAlign="left">
+                  <Text
+                    fontSize={["16px", "18px"]}
+                    fontWeight={700}
+                    color="#1F1F1F"
+                  >
+                    Sobre
+                  </Text>
+                  <Text
+                    mt="8px"
+                    fontSize={["14px", "15px"]}
+                    color="#555555"
+                    lineHeight="1.6"
+                  >
+                    {dt?.detalhe}
+                  </Text>
+                </Box>
+
+                {ingredientItems.length > 0 && (
+                  <Box mt={["20px", "28px"]}>
+                    <Flex align="center" gap="10px" mb="10px" color="#1F1F1F">
+                      <Icon
+                        as={FiCheckSquare}
+                        color={data?.primary_color || "#FF8A00"}
+                        fontSize="18px"
+                      />
+                      <Text fontSize="sm" fontWeight={700}>
+                        Ingredientes
+                      </Text>
+                    </Flex>
+                    <List
+                      spacing={1}
+                      pl={["18px", "24px"]}
+                      styleType="disc"
+                      color="#555555"
+                      fontSize={["14px", "15px"]}
+                    >
+                      {ingredientItems.map((item, index) => (
+                        <ListItem key={`${item}-${index}`}>{item}</ListItem>
+                      ))}
+                    </List>
+                  </Box>
+                )}
+
+                <Box mt={["28px", "36px"]}>
+                  <FormControl>
+                    <FormLabel
+                      color="#1F1F1F"
+                      fontSize={["14px", "16px"]}
+                      fontWeight={700}
+                    >
+                      Adicionar algum detalhe?
+                    </FormLabel>
+                    <Text mb="14px" fontSize="xs" color="#4B5563">
+                      Converse diretamente com o estabelecimento caso queira
+                      modificar algum item. Neste campo não são aceitas
+                      modificações que podem gerar cobrança adicional.
+                    </Text>
+                    <Textarea
+                      onChange={(e) => setObservacaoItem(e.target.value)}
+                      value={observacaoItem}
+                      placeholder="Escreva o detalhe aqui..."
+                      size={["xs", "sm"]}
+                      border="1px solid #E0E0E0"
+                      borderRadius="28px"
+                      padding="24px 24px"
+                      resize="vertical"
+                      bg="#FFFFFF"
+                      _focusVisible={{
+                        borderColor: data?.primary_color,
+                        boxShadow: `0 0 0 1px ${data?.primary_color}`,
+                      }}
+                      maxLength={140}
+                      overflow="hidden"
+                    />
+                    <FormHelperText
+                      fontSize="sm"
+                      color="#6B7280"
+                      textAlign="right"
+                    >
+                      {observacaoItem.length}/140
+                    </FormHelperText>
+                  </FormControl>
+                </Box>
+              </FooterProduct>
+            </Box>
+          </Box>
+        </Box>
+
+        {gpTamanhos.length > 0 && (
             <Box
               borderRadius="22px"
               overflow="hidden"
@@ -1073,58 +1178,8 @@ function InfoProduct({ subdomain, data, productData, sabores, getAll }) {
               </Box>
             ))}
 
-          <Box>
-            <FormControl mb={5}>
-              <FormLabel
-                color="#000"
-                fontSize={["14px", "16px"]}
-                fontWeight={600}
-              >
-                Adicionar algum detalhe?
-              </FormLabel>
-              <Text mb="14px" fontSize="xs" color="#313131">
-                Converse diretamente com o estabelecimento caso queira modificar
-                algum item. Neste campo não são aceitas modificações que podem
-                gerar cobrança adicional.
-              </Text>
-
-              <Textarea
-                onChange={(e) => setObservacaoItem(e.target.value)}
-                value={observacaoItem}
-                placeholder="Escreva o detalhe aqui..."
-                size={["xs", "sm"]}
-                border="1px solid #E0E0E0"
-                borderRadius="36.5px"
-                padding="28px 25px"
-                resize="vertical"
-                _focusVisible={{
-                  borderColor: data?.primary_color,
-                  boxShadow: `0 0 0 1px ${data?.primary_color}`,
-                }}
-                maxLength={140}
-                overflow="hidden"
-              />
-              <FormHelperText fontSize="sm" color="#313131" textAlign="right">
-                {observacaoItem.length}/140
-              </FormHelperText>
-            </FormControl>
-          </Box>
-        </Box>
-      </Container>
-
-      <FooterProduct
-        productData={productData}
-        data={data}
-        disable={disable}
-        handleItemOrder={handleItemOrder}
-        opened={opened}
-        total={total}
-        setTotal={setTotal}
-        setCount={setCount}
-        count={count}
-        totalUnity={totalUnity}
-      />
-    </>
+        </Container>
+    </Box>
   );
 }
 

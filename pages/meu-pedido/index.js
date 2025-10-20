@@ -3,6 +3,8 @@ import React, { useEffect, useState } from "react";
 import Head from "next/head";
 import { OrderContext } from "../../components/OrderContext";
 import url from "url";
+import Navbar from "../../components/Navbar/Navbar";
+import { Box, Container, Text } from "@chakra-ui/react";
 
 function meuPedido({ data, subdomain }) {
   const [loading, setLoading] = useState(true);
@@ -33,7 +35,28 @@ function meuPedido({ data, subdomain }) {
         <meta name="theme-color" content={data && data.primary_color ? data.primary_color : '#1e90ff'} />
       </Head>
 
-      {!loading && <OrderContext data={data} subdomain={subdomain} />}
+      {!loading && (
+        <>
+          <Navbar isHome={false} data={data} subdomain={subdomain} />
+
+          <Box bg="neutral.50" minH="100vh" pt={['90px','110px']} pb="60px">
+            <Container maxW="lg" px={[4,6]}>
+              <Box
+                bg="white"
+                borderRadius="32px"
+                border="1px solid rgba(108, 78, 245, 0.08)"
+                boxShadow="0px 24px 60px rgba(24, 23, 43, 0.12)"
+                p={{ base: 5, md: 8 }}
+              >
+                <Text fontSize="2xl" fontWeight={700} mb={6}>
+                  Meu pedido
+                </Text>
+                <OrderContext data={data} subdomain={subdomain} />
+              </Box>
+            </Container>
+          </Box>
+        </>
+      )}
     </>
   );
 }

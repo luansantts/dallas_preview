@@ -2,11 +2,7 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { connect } from "react-redux";
-import {
-  filterGpProduct,
-  filterPromotionTamanhoArrayMaior,
-  filterPromotionTamanhoArrayMenor,
-} from "../../utils/filtersPromotion";
+import { filterGpProduct } from "../../utils/filtersPromotion";
 import { useRouter } from "next/router";
 import slugify from "slugify";
 import { moneyFormat } from "../../utils/moneyFormat";
@@ -68,29 +64,33 @@ function ProductsList({ data, products, categories }) {
   console.debug("productsData", productsData);
 
   return (
-    <Box padding={["12px 30px", "12px 50px"]} pt="0" mb={["100px", "120px"]}>
+    <Box
+      px={["20px", "40px"]}
+      pt="20px"
+      pb={["100px", "120px"]}
+      bg="transparent"
+    >
       {categoriesData.map(
         (cat, keyCat) =>
           productsData?.filter((entry) => filterGpProduct(entry, cat)).length >
             0 && (
             <Box
-              mt={["30px", "58px"]}
+              mt={["32px", "56px"]}
               key={keyCat}
               id={slugify(cat.descricao, { lower: true })}
             >
               <Text
-                fontSize="20px"
-                fontWeight={600}
-                color={data?.primary_color}
-                mb={["20px", "27px"]}
+                fontSize="xl"
+                fontWeight={700}
+                color="gray.800"
+                mb={4}
               >
                 {cat.descricao}
               </Text>
 
               <Flex
-                flexWrap="wrap"
-                gap={["10px", "20px"]}
-                justifyContent="space-between"
+                flexDirection="column"
+                gap={["16px", "20px"]}
               >
                 {productsData
                   ?.filter((entry) => filterGpProduct(entry, cat))
@@ -100,14 +100,17 @@ function ProductsList({ data, products, categories }) {
                       cursor="pointer"
                       transition="0.3s"
                       _hover={{
-                        opacity: 0.8,
+                        transform: "translateY(-4px)",
+                        boxShadow: "0px 20px 45px rgba(31, 30, 45, 0.12)",
                       }}
-                      w={["100%", "48.7%"]}
-                      mb={["0px", "0px"]}
-                      borderRadius="9px"
-                      border="1px solid #ECECEC"
-                      bg="#fff"
+                      w="100%"
+                      borderRadius="2xl"
+                      bg="white"
+                      boxShadow="0px 18px 36px rgba(31, 30, 45, 0.08)"
+                      border="1px solid"
+                      borderColor="neutral.100"
                       overflow="hidden"
+                      flexDirection={{ base: "column", md: "row" }}
                       onClick={() =>
                         router.push(
                           `/produto/${slugify(product.descricao, {
@@ -117,22 +120,19 @@ function ProductsList({ data, products, categories }) {
                       }
                     >
                       <Box
-                        display="flex"
-                        alignItems="stretch"
-                        borderRight={`2px solid ${data?.primary_color}`}
+                        flex={{ base: "unset", md: "0 0 160px" }}
+                        h={{ base: "200px", md: "auto" }}
+                        position="relative"
                       >
                         <Image
                           className="imgProdList"
                           src={product.foto_destaque}
-                          width={150}
-                          height={144}
+                          width={320}
+                          height={220}
                           objectFit="cover"
-                          objectPosition="center"
                           style={{
-                            minWidth: 150,
-                            maxWidth: 150,
-                            maxHeight: 144,
-                            objectFit: "cover",
+                            width: "100%",
+                            height: "100%",
                           }}
                           alt={product.descricao}
                           loader={({ src }) => {
@@ -141,76 +141,92 @@ function ProductsList({ data, products, categories }) {
                         />
                       </Box>
 
-                      <Box pt="17px" pb={["17px", "0"]} pl="24px" pr="24px">
+                      <Box
+                        flex="1"
+                        p={{ base: 5, md: 6 }}
+                        display="flex"
+                        flexDirection="column"
+                        justifyContent="space-between"
+                      >
                         <Box>
-                          <Text fontSize="14px" fontWeight={600} color="#000">
+                          <Text fontSize="lg" fontWeight={700} color="gray.900">
                             {product.descricao}
                           </Text>
-                          <Text
-                            fontSize="12px"
-                            fontWeight={400}
-                            mb="2px"
-                            color="#979797"
-                          >
-                            {product.detalhe}
-                          </Text>
+                          {product?.detalhe && (
+                            <Text
+                              fontSize="sm"
+                              color="gray.600"
+                              mt={2}
+                              noOfLines={{ base: 3, md: 2 }}
+                            >
+                              {product.detalhe}
+                            </Text>
+                          )}
                           {product?.serve_qtd_pessoas ? (
-                            <Text fontSize="xs" fontWeight={800} color="#000">
+                            <Text
+                              fontSize="xs"
+                              fontWeight={600}
+                              color="gray.500"
+                              mt={3}
+                              textTransform="uppercase"
+                              letterSpacing={0.6}
+                            >
                               Serve {product?.serve_qtd_pessoas} pessoa
                               {product?.serve_qtd_pessoas > 1 ? "s" : ""}
                             </Text>
-                          ) : (
-                            ""
-                          )}
+                          ) : null}
                         </Box>
 
-                        <Box mt="auto">
-                          <Text
-                            mt="12px"
-                            fontSize="14px"
-                            color="#000"
-                            fontWeight={400}
-                            display="flex"
-                            alignItems="center"
-                            gap="8px"
-                          >
-                            {product.tamanhos && <Text as="span">De: </Text>}
-
+                        <Flex
+                          align="center"
+                          justify="space-between"
+                          mt={6}
+                          flexWrap="wrap"
+                          gap={3}
+                        >
+                          <Flex align="center" gap={3}>
                             {["P", "O"].indexOf(product.tipo) > -1 && (
                               <Text
-                                as="span"
-                                color="rgb(80, 167, 115)"
-                                display="flex"
-                                alignItems="center"
-                                gap="4px"
+                                fontSize="sm"
+                                color="gray.500"
+                                fontWeight={500}
                               >
                                 {moneyFormat.format(product.valor_de || 0)}{" "}
-                                <Text color="rgb(113, 113, 113)">até: </Text>
-                                {moneyFormat.format(product.valor_ate || 0)}
+                                <Text as="span" color="gray.400">
+                                  até{" "}
+                                  {moneyFormat.format(product.valor_ate || 0)}
+                                </Text>
                               </Text>
                             )}
-                            <Text as="span" color="rgb(80, 167, 115)">
-                              {["P", "O"].indexOf(product.tipo) === -1 &&
-                                (product?.em_promocao == false
-                                  ? moneyFormat.format(product?.valor || 0)
-                                  : moneyFormat.format(
-                                      product?.valor_Promocao || 0
-                                    ))}
+                            <Text
+                              fontSize="xl"
+                              fontWeight={700}
+                              color="primary"
+                            >
+                              {moneyFormat.format(
+                                product?.em_promocao && product?.valor_Promocao
+                                  ? product.valor_Promocao
+                                  : product.valor || 0
+                              )}
                             </Text>
-                            {["P", "O"].indexOf(product.tipo) === -1 &&
-                            product?.em_promocao == true ? (
+                            {product?.em_promocao && product?.valor && (
                               <Text
+                                fontSize="sm"
+                                color="gray.400"
                                 textDecoration="line-through"
-                                color="rgb(113, 113, 113)"
                               >
-                                {product?.em_promocao == true &&
-                                  moneyFormat.format(product?.valor || 0)}
+                                {moneyFormat.format(product.valor)}
                               </Text>
-                            ) : (
-                              ""
                             )}
+                          </Flex>
+                          <Text
+                            fontSize="sm"
+                            color="gray.500"
+                            fontWeight={500}
+                          >
+                            Toque para personalizar
                           </Text>
-                        </Box>
+                        </Flex>
                       </Box>
                     </Flex>
                   ))}

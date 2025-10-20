@@ -1,10 +1,4 @@
-import {
-  Box,
-  Flex,
-  Skeleton,
-  Text,
-  useBreakpointValue,
-} from "@chakra-ui/react";
+import { Box, Flex, Skeleton, useBreakpointValue } from "@chakra-ui/react";
 import { useKeenSlider } from "keen-slider/react";
 import React, { useEffect, useState, useRef } from "react";
 import "keen-slider/keen-slider.min.css";
@@ -29,6 +23,13 @@ function MenuOptionsStore({ data, categories, products, getAll, subdomain }) {
   const sliderRef = useRef(null);
   const initializedRef = useRef(false);
   const cacheKey = `${CACHE_KEY_PREFIX}${data?.user_id}`;
+  const primaryColor = data?.primary_color || "#FDBA11";
+  const chipActiveColor = primaryColor;
+  const chipInactiveBg = "rgba(255, 255, 255, 0.88)";
+  const chipInactiveBorder = "1px solid rgba(148, 163, 184, 0.28)";
+  const chipTextInactive = "#64748B";
+  const chipShadowActive = "0 18px 32px rgba(15, 23, 42, 0.12)";
+  const chipShadowInactive = "0 10px 22px rgba(15, 23, 42, 0.06)";
 
   // Configuração do slider
   const options = {
@@ -180,15 +181,16 @@ function MenuOptionsStore({ data, categories, products, getAll, subdomain }) {
   // Renderizar skeletons durante o carregamento
   const renderSkeletons = () => {
     return (
-      <Flex width="100%" justifyContent="space-around">
+      <Flex width="100%" justifyContent="space-around" alignItems="center">
         {Array.from({ length: isMobile ? 3 : 5 }).map((_, i) => (
           <Skeleton
             key={i}
-            height="20px"
-            width={`${70 + Math.random() * 30}px`}
+            height="42px"
+            width="110px"
             startColor="gray.100"
             endColor="gray.300"
             borderRadius="full"
+            boxShadow="0 10px 22px rgba(15, 23, 42, 0.08)"
           />
         ))}
       </Flex>
@@ -199,14 +201,18 @@ function MenuOptionsStore({ data, categories, products, getAll, subdomain }) {
     <Box
       id="ref"
       w="100%"
-      bg={data?.primary_color}
-      h="75px"
+      bg="rgba(248, 250, 252, 0.92)"
+      backdropFilter="blur(12px)"
+      borderBottom="1px solid rgba(148, 163, 184, 0.16)"
+      boxShadow="0 18px 32px rgba(15, 23, 42, 0.12)"
+      h="90px"
       display="flex"
-      padding={["12px 30px", "12px 50px"]}
-      pl={[0, "12px"]}
-      pr={[0, "12px"]}
+      padding={["14px 18px", "16px 48px"]}
+      pl={[0, "24px"]}
+      pr={[0, "24px"]}
       alignItems="center"
       justifyContent="center"
+      transition="all 0.25s ease"
       css={`
         &.minimized {
           position: fixed;
@@ -230,35 +236,58 @@ function MenuOptionsStore({ data, categories, products, getAll, subdomain }) {
               (!productsData.length ||
                 productsData?.filter((entry) => filterGpProduct(entry, item))
                   .length > 0) && (
-                <Box className="keen-slider__slide" key={key}>
-                  <Box
-                    _hover={{
-                      opacity: 0.8,
-                    }}
-                    textAlign="center"
-                    cursor="pointer"
+                <Box
+                  className="keen-slider__slide"
+                  key={key}
+                  display="flex"
+                  justifyContent="center"
+                  alignItems="center"
+                >
+                  <AnchorLink
+                    offset="300"
+                    href={"#" + slugify(item.descricao, { lower: true })}
+                    onClick={() => setActive(item.id_grupo)}
+                    style={{ textDecoration: "none" }}
                   >
-                    <AnchorLink
-                      offset="300"
-                      href={"#" + slugify(item.descricao, { lower: true })}
-                      onClick={() => setActive(item.id_grupo)}
+                    <Flex
+                      as="span"
+                      align="center"
+                      justify="center"
+                      minW="max-content"
+                      px={["18px", "26px"]}
+                      py={["10px", "12px"]}
+                      fontWeight={600}
+                      fontSize={["13px", "15px"]}
+                      color={
+                        active === item.id_grupo ? "#FFFFFF" : chipTextInactive
+                      }
+                      bg={
+                        active === item.id_grupo
+                          ? chipActiveColor
+                          : chipInactiveBg
+                      }
+                      border={
+                        active === item.id_grupo ? "none" : chipInactiveBorder
+                      }
+                      borderRadius="999px"
+                      boxShadow={
+                        active === item.id_grupo
+                          ? chipShadowActive
+                          : chipShadowInactive
+                      }
+                      transition="all 0.2s ease"
+                      cursor="pointer"
+                      _hover={{
+                        transform: "translateY(-2px)",
+                        boxShadow:
+                          active === item.id_grupo
+                            ? "0 24px 40px rgba(253, 186, 17, 0.45)"
+                            : "0 16px 30px rgba(15, 23, 42, 0.12)",
+                      }}
                     >
-                      <Text
-                        color="white"
-                        fontSize={["12px", "15px"]}
-                        lineHeight={["14px", "auto"]}
-                        fontWeight={600}
-                        borderTop={
-                          active == item.id_grupo ? "2px solid" : "0px"
-                        }
-                        borderColor="#fff"
-                        pt="8px"
-                        pb="8px"
-                      >
-                        {item.descricao}
-                      </Text>
-                    </AnchorLink>
-                  </Box>
+                      {item.descricao}
+                    </Flex>
+                  </AnchorLink>
                 </Box>
               )
           )}

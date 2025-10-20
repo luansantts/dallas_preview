@@ -2,10 +2,11 @@ import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { isLogged } from "../../utils/auth";
 import Head from "next/head";
-import { NavbarOrder } from "../../components/NavbarOrder";
-import { Container } from "@chakra-ui/react";
+import Navbar from "../../components/Navbar/Navbar";
+import { Container, Box, Text, Flex, IconButton } from "@chakra-ui/react";
 import { PedidoContext } from "../../components/PedidoContext";
 import url from "url";
+import { FiArrowLeft, FiRefreshCw } from "react-icons/fi";
 
 function Pedidos({ data, subdomain }) {
   const [loading, setLoading] = useState(true);
@@ -46,16 +47,42 @@ function Pedidos({ data, subdomain }) {
 
       {!loading && (
         <>
-          <NavbarOrder text="Pedidos" data={data} linkBack="/perfil" />
+          <Navbar isHome={false} data={data} subdomain={subdomain} />
 
-          <Container
-            maxW="100%"
-            centerContent
-            mt={["105px", "100px"]}
-            mb="30px"
-          >
-            <PedidoContext data={data} subdomain={subdomain} />
-          </Container>
+          <Box bg="neutral.50" minH="100vh" pt={["90px", "110px"]} pb="60px">
+            <Container maxW="lg" px={[4, 6]}>
+              <Box
+                bg="white"
+                borderRadius="32px"
+                border="1px solid rgba(108, 78, 245, 0.08)"
+                boxShadow="0px 24px 60px rgba(24, 23, 43, 0.12)"
+                p={{ base: 5, md: 8 }}
+              >
+                <Flex justify="space-between" align="center" mb={6}>
+                  <Flex align="center" gap={3}>
+                    <IconButton
+                      aria-label="Voltar"
+                      icon={<FiArrowLeft />}
+                      variant="outline"
+                      borderRadius="full"
+                      size="sm"
+                      onClick={() => router.back()}
+                    />
+                    <Text fontSize="2xl" fontWeight={700}>
+                      Meus pedidos
+                    </Text>
+                  </Flex>
+                  <IconButton
+                    aria-label="Atualizar pedidos"
+                    icon={<FiRefreshCw />}
+                    variant="ghost"
+                    onClick={() => router.replace(router.asPath)}
+                  />
+                </Flex>
+                <PedidoContext data={data} subdomain={subdomain} />
+              </Box>
+            </Container>
+          </Box>
         </>
       )}
     </>

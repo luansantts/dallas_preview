@@ -1,0 +1,51 @@
+[
+  {
+    "id": 1,
+    "descricao": "Promoções da Semana",
+    "banner": "https://picsum.photos/seed/dallas-promo/980/320",
+    "produtos": [
+      {
+        "id": 1001,
+        "id_produto": 1001,
+        "id_grupo": 201,
+        "descricao": "Cheeseburger Dallas",
+        "detalhe": "Blend de 180g, queijo cheddar duplo, picles artesanal e molho secreto no pão brioche.",
+        "foto_destaque": "https://picsum.photos/seed/dallas-cheese/420/320",
+        "tipo": "U",
+        "tag": "Favorito da Casa",
+        "unidade": "UN",
+        "valor": 29.9,
+        "valor_promocao": 24.9,
+        "valor_Promocao": 24.9,
+        "valor_de": null,
+        "valor_ate": null,
+        "em_promocao": true,
+        "serve_qtd_pessoas": 1,
+        "tamanhos": [],
+        "grupo_adicional": [],
+        "custom": false
+      },
+      {
+        "id": 2002,
+        "id_produto": 2002,
+        "id_grupo": 202,
+        "descricao": "Milkshake Baunilha",
+        "detalhe": "Milkshake cremoso de baunilha com calda de caramelo e chantilly.",
+        "foto_destaque": "https://picsum.photos/seed/dallas-milkshake/420/320",
+        "tipo": "U",
+        "tag": "Especial",
+        "unidade": "UN",
+        "valor": 16.5,
+        "valor_promocao": 14.5,
+        "valor_Promocao": 14.5,
+        "valor_de": null,
+        "valor_ate": null,
+        "em_promocao": true,
+        "serve_qtd_pessoas": 1,
+        "tamanhos": [],
+        "grupo_adicional": [],
+        "custom": false
+      }
+    ]
+  }
+]

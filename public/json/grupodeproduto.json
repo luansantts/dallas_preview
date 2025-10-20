@@ -1,0 +1,34 @@
+[
+  {
+    "id_grupo": 201,
+    "descricao": "Lanches Especiais",
+    "slug": "lanches-especiais",
+    "ordem": 1,
+    "icone": null,
+    "status": "A"
+  },
+  {
+    "id_grupo": 202,
+    "descricao": "Bebidas",
+    "slug": "bebidas",
+    "ordem": 2,
+    "icone": null,
+    "status": "A"
+  },
+  {
+    "id_grupo": 203,
+    "descricao": "Sobremesas",
+    "slug": "sobremesas",
+    "ordem": 3,
+    "icone": null,
+    "status": "A"
+  },
+  {
+    "id_grupo": 204,
+    "descricao": "Pizzas",
+    "slug": "pizzas",
+    "ordem": 4,
+    "icone": null,
+    "status": "A"
+  }
+]

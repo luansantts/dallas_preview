@@ -1,57 +1,169 @@
-import { Box, Button, Flex, Icon, Text, useToast } from '@chakra-ui/react'
-import Link from 'next/link'
-import React from 'react'
-import { BsPlusLg } from 'react-icons/bs'
-import { GrSubtract } from 'react-icons/gr'
-import { moneyFormat } from '../../utils/moneyFormat'
+import { Box, Button, Flex, IconButton, Text, useToast } from "@chakra-ui/react";
+import React from "react";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { moneyFormat } from "../../utils/moneyFormat";
 
-function FooterProduct({ data, opened, total, setCount, setTotal, count, totalUnity, handleItemOrder, disable }) {
-    const toast = useToast();
+function FooterProduct({
+  data,
+  opened,
+  total,
+  setCount,
+  setTotal,
+  count,
+  totalUnity,
+  handleItemOrder,
+  disable,
+  children,
+}) {
+  const toast = useToast();
+  const isClosed = !opened;
 
-    return (
-        <Box position='fixed' bottom={0} padding={['20px 20px', '20px 100px']} w='100%' h='100px' display='flex' alignItems='center' borderTop='1px solid #CECECE' bg='white'>
-            {!opened ? (
-                <Box justifySelf='center' justifyContent='center' margin='0px auto'>
-                    <Text fontSize='16px' fontWeight={600} textAlign='center'>Fechado no momento!</Text>
-                    <Text fontSize='14px' textAlign='center'>No momento, não estamos aceitando novos pedidos.</Text>
-                </Box>
-            ) : (
-                <Flex w='100%' justifyContent='space-between' alignItems='center'>
-                    <Flex alignItems='center' w={['100px', '162px']} justifyContent='space-between' borderRadius='30.5px' border='1px solid #CECECE' p={['10px', '17px']}>
-                        <Button onClick={() => {
-                            if (count > 1) {
-                                setCount(count - 1)
-                                setTotal(totalUnity * (count - 1))
-                            }
-                        }} variant='transparent' w={['18px', '27px']} h={['18px', '27px']}>
-                            <Icon as={GrSubtract} />
-                        </Button>
+  return (
+    <Box mt={["20px", "28px"]}>
+      {isClosed && (
+        <Box
+          borderRadius="24px"
+          bg="#FFF4F4"
+          border="1px solid rgba(255, 29, 29, 0.2)"
+          py="20px"
+          px={["20px", "24px"]}
+          textAlign="center"
+          mb={["18px", "22px"]}
+        >
+          <Text fontSize="16px" fontWeight={700}>
+            Fechado no momento!
+          </Text>
+          <Text fontSize="14px" color="#6B6B6B" mt="6px">
+            No momento, não estamos aceitando novos pedidos.
+          </Text>
+        </Box>
+      )}
 
-                        <Text fontSize={['14px', '16px']} fontWeight={400} color='#000'>{count}</Text>
+      <Flex
+        align={["flex-start", "center"]}
+        justify="space-between"
+        flexDirection={["column", "row"]}
+        gap={["16px", "24px"]}
+        mb={["24px", "28px"]}
+      >
+        <Box textAlign={["center", "left"]} flex="1">
+          <Text fontSize={["30px", "36px"]} fontWeight={700} color="#1F1F1F">
+            {moneyFormat.format(total)}
+          </Text>
+        </Box>
 
-                        <Button onClick={() => {
-                            setCount(count + 1)
-                            setTotal(totalUnity * (count + 1))
-                        }} variant='transparent' w={['18px', '27px']} h={['18px', '27px']}>
-                            <Icon as={BsPlusLg} />
-                        </Button>
-                    </Flex>
-                    <Text fontSize={['18px', '23px']} color={data?.primary_color} fontWeight={600} letterSpacing='0.5px'>{moneyFormat.format(total)}</Text>
-                    <Button variant='transparent' bg={disable ? "#485460" : (data?.primary_color ? data?.primary_color : "#1e90ff")} borderRadius='36px' color='#fff' fontWeight={700} fontSize={['15px', '20px']} textTransform='uppercase' padding={['20px', '25px 36px']} transition='0.3s' _hover={{
-                        opacity: 0.8
-                    }} onClick={() => disable ? toast({
-                        title: 'Alerta',
-                        description: 'Preencha todos os campos obrigatórios',
-                        status: 'warning',
-                        duration: 2000,
-                        isClosable: true,
-                        position: 'top-center'
-                    }) : handleItemOrder()} >Adicionar</Button>
-                </Flex>
-            )
-            }
-        </Box >
-    )
+        <Flex
+          align="center"
+          gap="12px"
+          bg="white"
+          borderRadius="40px"
+          border="1px solid rgba(15, 23, 42, 0.08)"
+          boxShadow="0px 16px 32px rgba(15, 23, 42, 0.08)"
+          px="12px"
+          py="10px"
+        >
+          <IconButton
+            onClick={() => {
+              if (count > 1) {
+                setCount(count - 1);
+                setTotal(totalUnity * (count - 1));
+              }
+            }}
+            aria-label="Diminuir quantidade"
+            icon={<FiChevronLeft />}
+            borderRadius="full"
+            variant="ghost"
+            bg="white"
+            border="1px solid rgba(15, 23, 42, 0.12)"
+            color={data?.primary_color || "#FF8A00"}
+            boxShadow="0px 10px 22px rgba(15, 23, 42, 0.08)"
+            _hover={{ bg: "#F8F8FB" }}
+            _active={{ bg: "#F1F1F5" }}
+            w="44px"
+            h="44px"
+            fontSize="20px"
+          />
+
+          <Text fontSize={["18px", "22px"]} fontWeight={700} color="#1F1F1F">
+            {count}
+          </Text>
+
+          <IconButton
+            onClick={() => {
+              setCount(count + 1);
+              setTotal(totalUnity * (count + 1));
+            }}
+            aria-label="Aumentar quantidade"
+            icon={<FiChevronRight />}
+            borderRadius="full"
+            variant="ghost"
+            bg="white"
+            border="1px solid rgba(15, 23, 42, 0.12)"
+            color={data?.primary_color || "#FF8A00"}
+            boxShadow="0px 10px 22px rgba(15, 23, 42, 0.08)"
+            _hover={{ bg: "#F8F8FB" }}
+            _active={{ bg: "#F1F1F5" }}
+            w="44px"
+            h="44px"
+            fontSize="20px"
+          />
+        </Flex>
+      </Flex>
+
+      {children}
+
+      <Button
+        mt={["28px", "36px"]}
+        w="100%"
+        borderRadius="full"
+        fontWeight={700}
+        fontSize={["16px", "18px"]}
+        textTransform="none"
+        py={["18px", "20px"]}
+        bg={
+          disable || isClosed
+            ? "#D1D5DB"
+            : data?.primary_color || "#FF8A00"
+        }
+        bgGradient={
+          disable || isClosed
+            ? undefined
+            : data?.primary_color
+            ? undefined
+            : "linear-gradient(135deg, #FFC542 0%, #FF8A00 100%)"
+        }
+        color="white"
+        transition="0.3s"
+        opacity={disable || isClosed ? 0.6 : 1}
+        boxShadow={
+          disable || isClosed
+            ? "none"
+            : "0px 22px 45px rgba(255, 138, 0, 0.35)"
+        }
+        _hover={{
+          opacity: disable || isClosed ? 0.6 : 0.85,
+        }}
+        onClick={() => {
+          if (disable || isClosed) {
+            toast({
+              title: isClosed ? "Indisponível" : "Alerta",
+              description: isClosed
+                ? "No momento, não estamos aceitando novos pedidos."
+                : "Preencha todos os campos obrigatórios",
+              status: isClosed ? "info" : "warning",
+              duration: 2000,
+              isClosable: true,
+              position: "top-center",
+            });
+          } else {
+            handleItemOrder();
+          }
+        }}
+      >
+        {isClosed ? "Indisponível" : "Adicionar à Sacola"}
+      </Button>
+    </Box>
+  );
 }
 
-export default FooterProduct
+export default FooterProduct;

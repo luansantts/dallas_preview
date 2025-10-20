@@ -1,6 +1,5 @@
 import {
   Box,
-  Button,
   Drawer,
   DrawerContent,
   DrawerOverlay,
@@ -25,7 +24,7 @@ import Link from "next/link";
 import React from "react";
 import { BsFillChatDotsFill } from "react-icons/bs";
 import { FiMenu, FiSearch } from "react-icons/fi";
-import { MdHome, MdPercent, MdPerson, MdShoppingBag } from "react-icons/md";
+import { MdHome, MdPerson, MdShoppingBag } from "react-icons/md";
 import { FooterStore } from "../FooterStore";
 
 function Navbar({
@@ -39,47 +38,39 @@ function Navbar({
 
   return (
     <Box
-      bg="#ffffff"
+      bg="rgba(255, 255, 255, 0.9)"
       w="100%"
-      padding={["12px 30px", "12px 50px"]}
-      height={["68px", "88px"]}
-      pt={["6px", "12px"]}
-      display="flex"
-      alignItems="center"
-      justifyContent="space-between"
+      px={["16px", "40px"]}
+      py={["10px", "16px"]}
+      height={["64px", "84px"]}
       position="fixed"
       top={0}
-      zIndex={9}
-      borderBottom="1px solid #ededed"
-      flexWrap="wrap"
+      zIndex={20}
+      boxShadow="0px 12px 30px rgba(31, 30, 45, 0.12)"
+      backdropFilter="blur(14px)"
     >
-      <Flex w={{ base: "70%", md: "40%" }} alignItems="center">
-        {isHome ? (
-          <Link href={process.env.NEXT_PUBLIC_BASE_URL}>
-            <Image
-              src="/img/logo.png"
-              width={100}
-              height={64}
-              objectFit="contain"
-              alt="Menu Dallas"
-            />
-          </Link>
-        ) : (
-          <FooterStore data={data} subdomain={subdomain} />
-        )}
+      <Flex w="100%" align="center" justify="space-between" gap={3}>
+        <Flex align="center" gap={3} minW={0}>
 
-        {hasSearch && (
-          <>
+          <Flex display={{ base: "none", md: "flex" }} align="center">
+            <SidebarContent isHome={isHome} orientation="row" />
+          </Flex>
+        </Flex>
+
+        <Flex align="center" gap={{ base: 2, md: 4 }}>
+          {hasSearch && (
             <InputGroup
-              display={{ base: "none", md: "initial" }}
-              ml={["20px", "72px"]}
-              bg="#fff"
-              border="1px solid #999"
-              borderRadius="22px"
-              maxW="380px"
+              display={{ base: "none", md: "flex" }}
+              bg="white"
+              border="1px solid"
+              borderColor="neutral.100"
+              borderRadius="full"
+              maxW="320px"
+              boxShadow="0px 10px 24px rgba(31, 30, 45, 0.08)"
+              px={2}
             >
               <InputLeftElement pointerEvents="none" ml="5px" mt="4px">
-                <Icon as={FiSearch} color="primary" fontSize="24px" />
+                <Icon as={FiSearch} color="primary" fontSize="20px" />
               </InputLeftElement>
               <Input
                 type="search"
@@ -87,24 +78,76 @@ function Navbar({
                   localStorage.setItem("@menu-digital:term", e.target.value);
                   setRefreshSearch(true);
                 }}
-                color="#999"
-                placeholder="Pesquise por um produto"
-                h="48px"
-                borderRadius="22px"
-                pl="45px"
-                fontSize="xs"
-                pt="1px"
+                color="gray.600"
+                placeholder="Pesquisar produtos"
+                h="46px"
+                borderRadius="full"
+                pl="44px"
+                fontSize="sm"
                 outline={0}
                 boxShadow="none !important"
                 border="none !important"
+                _focusVisible={{
+                  border: "none",
+                  boxShadow: "none",
+                }}
               />
             </InputGroup>
-          </>
-        )}
-      </Flex>
+          )}
 
-      <Flex display={{ base: "none", md: "flex" }} alignItems="center">
-        <SidebarContent isHome={isHome} />
+          {!isHome && (
+            <Box order={{ base: -1, md: 0 }} mr={{ base: 1, md: 0 }}>
+              <FooterStore data={data} subdomain={subdomain} />
+            </Box>
+          )}
+
+          {hasSearch && (
+            <Popover>
+              <PopoverTrigger>
+                <IconButton
+                  display={{ base: "flex", md: "none" }}
+                  variant="outline"
+                  aria-label="Pesquisar"
+                  icon={<FiSearch />}
+                />
+              </PopoverTrigger>
+              <PopoverContent zIndex={99999} w="90vw">
+                <PopoverArrow />
+                <PopoverCloseButton mt="5px" />
+                <PopoverHeader fontWeight={600}>Pesquisar</PopoverHeader>
+                <PopoverBody>
+                  <Input
+                    placeholder="Pesquise por um produto"
+                    color="gray.600"
+                    fontSize="sm"
+                    bg="white"
+                    fontWeight={600}
+                    onChange={(e) => {
+                      localStorage.setItem(
+                        "@menu-digital:term",
+                        e.target.value
+                      );
+                      setRefreshSearch(true);
+                    }}
+                    _focusVisible={{
+                      borderColor: "primary",
+                      boxShadow: "0px 0px 0px 1px rgba(108, 78, 245, 0.4)",
+                    }}
+                  />
+                </PopoverBody>
+              </PopoverContent>
+            </Popover>
+          )}
+
+          <IconButton
+            display={{ base: "flex", md: "none" }}
+            onClick={sidebar.onOpen}
+            variant="ghost"
+            colorScheme="primary"
+            aria-label="Abrir menu"
+            icon={<FiMenu />}
+          />
+        </Flex>
       </Flex>
 
       <Drawer
@@ -114,77 +157,42 @@ function Navbar({
       >
         <DrawerOverlay />
         <DrawerContent zIndex={9999999}>
-          <SidebarContent w="full" borderRight="none" />
+          <SidebarContent
+            w="full"
+            borderRight="none"
+            orientation="column"
+          />
         </DrawerContent>
       </Drawer>
-
-      {hasSearch && (
-        <Popover>
-          <PopoverTrigger>
-            <IconButton
-              display={{ base: "flex", md: "none" }}
-              variant="outline"
-              aria-label="open search"
-              icon={<FiSearch />}
-            />
-          </PopoverTrigger>
-          <PopoverContent zIndex={99999}>
-            <PopoverArrow />
-            <PopoverCloseButton mt="5px" />
-            <PopoverHeader fontWeight={600}>Pesquisar</PopoverHeader>
-            <PopoverBody>
-              <Input
-                placeholder="Pesquise por um produto"
-                color="#999"
-                fontSize="xs"
-                bg="white"
-                fontWeight={600}
-                onChange={(e) => {
-                  localStorage.setItem("@menu-digital:term", e.target.value);
-                  setRefreshSearch(true);
-                }}
-                _focusVisible={{
-                  borderColor: "#9B0506 !important",
-                  boxShadow: "0px",
-                }}
-              />
-            </PopoverBody>
-          </PopoverContent>
-        </Popover>
-      )}
-
-      <IconButton
-        display={{ base: "flex", md: "none" }}
-        onClick={sidebar.onOpen}
-        variant="outline"
-        aria-label="open menu"
-        icon={<FiMenu />}
-      />
     </Box>
   );
 }
 
-function SidebarContent({ isHome, ...props }) {
+function SidebarContent({ isHome, orientation = "column", ...props }) {
+  const isHorizontal = orientation === "row";
+
+  const itemStyles = {
+    alignItems: "center",
+    gap: 2,
+    py: isHorizontal ? 0 : "15px",
+    px: isHorizontal ? 0 : "15px",
+    mb: isHorizontal ? 0 : ["5px", "5px", ""],
+    borderBottom: isHorizontal
+      ? "0px"
+      : ["3px solid #f8f8f8", "3px solid #f8f8f8", "0px"],
+    width: isHorizontal ? "auto" : "100%",
+  };
+
   return (
-    <>
-      <Flex
-        as={Link}
-        passHref
-        href={props.isHome ? "#" : "/"}
-        alignItems="center"
-        borderBottom={["3px solid #f8f8f8", "3px solid #f8f8f8", "0px"]}
-        mb={["5px", "5px", ""]}
-        padding={["15px", "15px", ""]}
-        {...props}
-      >
-        <Icon as={MdHome} fontSize="28px" mr="10px" fill="#000" />
-        <Text
-          fontSize="sm"
-          pt="3px"
-          color="#000"
-          fontWeight={600}
-          letterSpacing="0.5px"
-        >
+    <Flex
+      direction={isHorizontal ? "row" : "column"}
+      align={isHorizontal ? "center" : "flex-start"}
+      gap={isHorizontal ? 6 : 0}
+      {...props}
+    >
+      <Flex as={Link} href={isHome ? "#" : "/"} {...itemStyles}>
+        <Icon as={MdHome} fontSize="22px" mr={isHorizontal ? 1 : 2} fill="#000" />
+        <Text fontSize="sm" fontWeight={600} color="#000">
           Início
         </Text>
       </Flex>
@@ -192,84 +200,48 @@ function SidebarContent({ isHome, ...props }) {
       {isHome ? (
         <Flex
           as={Link}
-          target="_blank"
           href="https://api.whatsapp.com/send?phone=557399037670&text=Ol%C3%A1,%20gostaria%20de%20saber%20mais%20sobre%20o%20card%C3%A1pio%20Menu%20Dallas"
-          alignItems="center"
-          borderBottom={["3px solid #f8f8f8", "3px solid #f8f8f8", "0px"]}
-          mb={["5px", "5px", ""]}
-          padding={["15px", "15px", ""]}
-          ml={["0px", "0px", "40px"]}
-          {...props}
+          target="_blank"
+          {...itemStyles}
         >
           <Icon
             as={BsFillChatDotsFill}
-            fontSize="28px"
-            mr="10px"
+            fontSize="22px"
+            mr={isHorizontal ? 1 : 2}
             fill="#0BA360"
           />
-          <Text
-            fontSize="sm"
-            pt="3px"
-            color="#0BA360"
-            fontWeight={600}
-            letterSpacing="0.5px"
-          >
+          <Text fontSize="sm" fontWeight={600} color="#0BA360">
             Contato
           </Text>
         </Flex>
       ) : (
         <>
-          <Flex
-            as={Link}
-            passHref
-            href="/lista"
-            alignItems="center"
-            borderBottom={["3px solid #f8f8f8", "3px solid #f8f8f8", "0px"]}
-            mb={["5px", "5px", ""]}
-            padding={["15px", "15px", ""]}
-            {...props}
-          >
-            <Icon as={MdShoppingBag} fontSize="28px" mr="10px" fill="#000" />
-            <Text
-              fontSize="sm"
-              pt="3px"
-              color="#000"
-              fontWeight={600}
-              letterSpacing="0.5px"
-            >
+          <Flex as={Link} href="/lista" {...itemStyles}>
+            <Icon
+              as={MdShoppingBag}
+              fontSize="22px"
+              mr={isHorizontal ? 1 : 2}
+              fill="#000"
+            />
+            <Text fontSize="sm" fontWeight={600} color="#000">
               Produtos
             </Text>
           </Flex>
-          {/* <Flex as={Link} passHref href={props.isHome ? '#' : '/sobre'} alignItems='center' borderBottom={['3px solid #f8f8f8', '3px solid #f8f8f8', '0px']} mb={['5px', '5px', '']} padding={['15px', '15px', '']} {...props}>
-                        <Icon as={MdPercent} fontSize='28px' mr='10px' fill='#000' />
-                        <Text fontSize='sm' pt='3px' color='#000' fontWeight={600} letterSpacing='0.5px'>
-                            Cupons
-                        </Text>
-                    </Flex> */}
-          <Flex
-            as={Link}
-            passHref
-            href={props.isHome ? "#" : "/perfil"}
-            alignItems="center"
-            borderBottom={["3px solid #f8f8f8", "3px solid #f8f8f8", "0px"]}
-            mb={["5px", "5px", ""]}
-            padding={["15px", "15px", ""]}
-            {...props}
-          >
-            <Icon as={MdPerson} fontSize="28px" fill="#000" />
-            <Text
-              fontSize="sm"
-              pt="3px"
-              color="#000"
-              fontWeight={600}
-              letterSpacing="0.5px"
-            >
+
+          <Flex as={Link} href="/perfil" {...itemStyles}>
+            <Icon
+              as={MdPerson}
+              fontSize="22px"
+              mr={isHorizontal ? 1 : 2}
+              fill="#000"
+            />
+            <Text fontSize="sm" fontWeight={600} color="#000">
               Perfil
             </Text>
           </Flex>
         </>
       )}
-    </>
+    </Flex>
   );
 }
 

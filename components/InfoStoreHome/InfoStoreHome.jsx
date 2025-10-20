@@ -1,18 +1,21 @@
 import {
+  Avatar,
   Box,
   Button,
   Flex,
-  Icon,
+  HStack,
+  IconButton,
   Menu,
   MenuButton,
-  MenuItem,
   MenuList,
+  SimpleGrid,
+  Stack,
   Text,
+  Wrap,
+  WrapItem,
 } from "@chakra-ui/react";
-import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { BsFillStarFill } from "react-icons/bs";
 import {
   FaFacebook,
   FaInstagram,
@@ -24,439 +27,335 @@ import { MdInfo, MdMessage, MdShare } from "react-icons/md";
 import { StatusStore } from "../StatusStore";
 import { getOpened } from "../../utils/getOpened";
 import { moneyFormat } from "../../utils/moneyFormat";
-import Head from "next/head";
-import Script from "next/script";
-import { InlineShareButtons } from "sharethis-reactjs";
 import Stars from "./Stars";
+import { InlineShareButtons } from "sharethis-reactjs";
+
+const iconButtonStyles = {
+  variant: "outline",
+  borderRadius: "full",
+  borderWidth: "1.5px",
+  minW: "40px",
+  h: "40px",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  transition: "all 0.2s ease",
+};
 
 function InfoStoreHome({ data = {}, type = 1, subdomain }) {
+  const isStorePage = type !== 1;
   const shareUrl = subdomain
-    ? "https://" + subdomain + "." + process.env.NEXT_PUBLIC_BASE_URL_DOMAIN
-    : "https://" + process.env.NEXT_PUBLIC_BASE_URL_DOMAIN;
+    ? `https://${subdomain}.${process.env.NEXT_PUBLIC_BASE_URL_DOMAIN}`
+    : `https://${process.env.NEXT_PUBLIC_BASE_URL_DOMAIN}`;
+
+  const whatsappHref =
+    data?.numero_whats &&
+    `https://wa.me/55${data.numero_whats
+      .replace(/\s/g, "")
+      .replace("(", "")
+      .replace(")", "")
+      .replace("-", "")}`;
+
+  const phoneHref =
+    data?.telefone &&
+    `tel:${data.telefone
+      .replace(/\s/g, "")
+      .replace("(", "")
+      .replace(")", "")
+      .replace("-", "")}`;
+
+  const mapsHref = `https://www.google.com/maps/place/${encodeURIComponent(
+    `${data?.endereco || ""}, ${data?.numero || ""} - ${data?.bairro || ""}, ${
+      data?.cidade || ""
+    }/${data?.estado || ""}`
+  )}`;
+
   return (
     <Box
-      borderRadius="44px 44px 0px 0px"
-      bg="white"
-      borderTop="4px solid #F5F5F5"
-      mt="-3rem"
-      h={type === 1 ? ["100%", "100%"] : ["initial", "340px"]}
-      pb={["20px", ""]}
-      paddingLeft="5%"
-      paddingRight="5%"
+      position="relative"
+      zIndex={2}
+      mt={["-140px", "-200px"]}
+      px={["16px", "32px"]}
     >
       <Box
-        borderRadius="83.5px"
+        maxW="1080px"
+        mx="auto"
         bg="white"
-        boxShadow="0px 4px 4px 0px rgba(0, 0, 0, 0.25)"
-        w="130px"
-        h="130px"
-        overflow="hidden"
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
-        m="0px auto"
-        position="relative"
-        top="-3rem"
-        mb="17px"
-        bgImage={`url("${
-          data.logo_home
-            ? data.logo_home
-            : "https://imgmenudallas.s3.sa-east-1.amazonaws.com/noimage.png"
-        }")`}
-        backgroundSize="contain"
-        backgroundPosition="center"
-        bgRepeat="no-repeat"
-      ></Box>
+        borderRadius={["32px", "36px"]}
+        border="1px solid"
+        borderColor="neutral.100"
+        boxShadow="0px 24px 50px rgba(31, 30, 45, 0.14)"
+        px={["18px", "44px"]}
+        py={["32px", "44px"]}
+      >
+        <Stack
+          direction={{ base: "column", md: "row" }}
+          spacing={{ base: 5, md: 10 }}
+          align={{ base: "flex-start", md: "center" }}
+        >
+          <Avatar
+            size="xl"
+            name={data?.nome}
+            src={
+              data?.logo_home ??
+              "https://imgmenudallas.s3.sa-east-1.amazonaws.com/noimage.png"
+            }
+            border="4px solid white"
+            boxShadow="0px 12px 40px rgba(108, 78, 245, 0.25)"
+            bg="white"
+          />
 
-      <Box mt="-3.5rem">
-        {type === 1 ? (
-          <>
-            <Text
-              as="h1"
-              color={data?.primary_color}
-              fontSize={["24px", "32px"]}
-              fontWeight={700}
-              letterSpacing="0.5px"
-              textAlign="center"
-              mb="11px"
-            >
-              {data.nome}
-            </Text>
-            <Text
-              color="#000"
-              fontSize="xs"
-              fontStyle="italic"
-              fontWeight={400}
-              letterSpacing="0.5px"
-              textAlign="center"
-            >
-              {data.frase_home}
-            </Text>
-          </>
-        ) : (
-          <Flex flexWrap={["wrap", "initial"]} justifyContent="center">
-            <Text
-              as="h1"
-              color={data?.primary_color}
-              fontSize={["24px", "32px"]}
-              lineHeight={["26px", "36px"]}
-              fontWeight={700}
-              letterSpacing="0.5px"
-              textAlign="center"
-            >
-              {data.nome}
-            </Text>
-            <Flex ml="11px" alignItems="center">
-              <Stars data={data} subdomain={subdomain} />
-            </Flex>
-          </Flex>
-        )}
-
-        {type === 1 && (
-          <>
-            <Flex
-              mt="17px"
-              mb="17px"
-              justifyContent="center"
-              alignItems="center"
-            >
-              <StatusStore status={getOpened(data)} />
-
-              <Flex ml="11px" alignItems="center">
-                <Stars data={data} subdomain={subdomain} />
-              </Flex>
-            </Flex>
-
-            <Flex justifyContent="center" mb="47px">
-              <Link href="/lista">
-                <Button
-                  variant="transparent"
-                  bg={data?.primary_color}
-                  p="17px 27px"
-                  color="#fff"
-                  borderRadius="15px"
-                  fontSize="sm"
-                  transition="0.3s"
-                  _hover={{
-                    opacity: 0.8,
-                  }}
-                >
-                  Faça seu pedido
-                </Button>
-              </Link>
-            </Flex>
-
-            <Text
-              textAlign="center"
-              opacity="0.5"
-              color="#000"
-              fontSize="11px"
-              fontWeight={400}
-              letterSpacing="0.5px"
-            >
-              {data?.endereco}, {data?.numero} - {data?.bairro}, {data?.cidade}/
-              {data?.estado}
-            </Text>
-          </>
-        )}
-
-        <Flex mt="14px" justifyContent="center" flexWrap="wrap" columnGap={2}>
-          {data?.numero_whats && (
-            <a
-              target="_blank"
-              href={`https://wa.me/55${data?.numero_whats
-                .replace("(", "")
-                .replace(")", "")
-                .replace("-", "")}`}
-            >
-              <Button
-                variant="transparent"
-                transition="0.3s"
-                _hover={{
-                  opacity: 0.6,
-                }}
-                border="2px solid"
-                borderColor={data?.primary_color}
-                maxW="32px"
-                minW="32px"
-                w="32px"
-                h="32px"
-                borderRadius="20px"
-                p="0px"
+          <Stack spacing={4} flex="1">
+            <Stack spacing={2}>
+              <Flex
+                direction={{ base: "column", md: "row" }}
+                align={{ base: "flex-start", md: "center" }}
+                gap={{ base: 3, md: 4 }}
               >
-                <Icon as={FaWhatsapp} color={data?.primary_color} />
-              </Button>
-            </a>
-          )}
-
-          {data?.telefone && (
-            <a
-              href={`tel:${data?.telefone
-                .replace("(", "")
-                .replace(")", "")
-                .replace("-", "")}`}
-            >
-              <Button
-                variant="transparent"
-                transition="0.3s"
-                _hover={{
-                  opacity: 0.6,
-                }}
-                border="2px solid"
-                borderColor={data?.primary_color}
-                maxW="32px"
-                minW="32px"
-                w="32px"
-                h="32px"
-                borderRadius="20px"
-                p="0px"
-              >
-                <Icon as={FaPhone} color={data?.primary_color} />
-              </Button>
-            </a>
-          )}
-
-          <a
-            href={`https://www.google.com/maps/place/${data?.endereco}, ${data?.numero} - ${data?.bairro}, ${data?.cidade}/${data?.estado}`}
-            target="_blank"
-          >
-            <Button
-              variant="transparent"
-              transition="0.3s"
-              _hover={{
-                opacity: 0.6,
-              }}
-              border="2px solid"
-              borderColor={data?.primary_color}
-              maxW="32px"
-              minW="32px"
-              w="32px"
-              h="32px"
-              borderRadius="20px"
-              p="0px"
-            >
-              <Icon as={FaMapMarkerAlt} color={data?.primary_color} />
-            </Button>
-          </a>
-
-          {data?.instagram && (
-            <a href={data?.instagram} target="_blank">
-              <Button
-                variant="transparent"
-                transition="0.3s"
-                _hover={{
-                  opacity: 0.6,
-                }}
-                border="2px solid"
-                borderColor={data?.primary_color}
-                maxW="32px"
-                minW="32px"
-                w="32px"
-                h="32px"
-                borderRadius="20px"
-                p="0px"
-              >
-                <Icon as={FaInstagram} color={data?.primary_color} />
-              </Button>
-            </a>
-          )}
-
-          {data?.facebook && (
-            <a href={data?.facebook} target="_blank">
-              <Button
-                variant="transparent"
-                transition="0.3s"
-                _hover={{
-                  opacity: 0.6,
-                }}
-                border="2px solid"
-                borderColor={data?.primary_color}
-                maxW="32px"
-                minW="32px"
-                w="32px"
-                h="32px"
-                borderRadius="20px"
-                p="0px"
-              >
-                <Icon as={FaFacebook} color={data?.primary_color} />
-              </Button>
-            </a>
-          )}
-
-          {type === 2 && (
-            <>
-              <Link href="/sobre">
-                <Button
-                  variant="transparent"
-                  transition="0.3s"
-                  _hover={{
-                    opacity: 0.6,
-                  }}
-                  border="2px solid"
-                  borderColor={data?.primary_color}
-                  maxW="32px"
-                  minW="32px"
-                  w="32px"
-                  h="32px"
-                  borderRadius="20px"
-                  p="0px"
+                <Text
+                  as="h1"
+                  fontSize={{ base: "2xl", md: "3xl" }}
+                  fontWeight={700}
+                  lineHeight="short"
                 >
-                  <Icon as={MdInfo} color={data?.primary_color} />
-                </Button>
-              </Link>
-
-              <Menu isLazy>
-                <MenuButton
-                  variant="transparent"
-                  transition="0.3s"
-                  _hover={{
-                    opacity: 0.6,
-                  }}
-                  border="2px solid"
-                  borderColor={data?.primary_color}
-                  maxW="32px"
-                  minW="32px"
-                  w="32px"
-                  h="32px"
-                  borderRadius="20px"
-                  p="0px"
-                >
-                  <Icon as={MdShare} color={data?.primary_color} mt="6px" />
-                </MenuButton>
-                <MenuList>
-                  <InlineShareButtons
-                    config={{
-                      alignment: "center",
-                      color: "social",
-                      enabled: true,
-                      font_size: 16,
-                      networks: [
-                        "whatsapp",
-                        "linkedin",
-                        "messenger",
-                        "facebook",
-                        "twitter",
-                      ],
-                      padding: 12,
-                      radius: 4,
-                      show_total: true,
-                      size: 30,
-                      url: shareUrl,
-                    }}
-                  />
-                </MenuList>
-              </Menu>
-
-              <Link href="/avaliacoes">
-                <Button
-                  variant="transparent"
-                  transition="0.3s"
-                  _hover={{
-                    opacity: 0.6,
-                  }}
-                  border="2px solid"
-                  borderColor={data?.primary_color}
-                  maxW="32px"
-                  minW="32px"
-                  w="32px"
-                  h="32px"
-                  borderRadius="20px"
-                  p="0px"
-                >
-                  <Icon as={MdMessage} color={data?.primary_color} />
-                </Button>
-              </Link>
-            </>
-          )}
-        </Flex>
-
-        {type === 2 && (
-          <>
-            <Flex
-              flexWrap="wrap"
-              justifyContent="center"
-              mt="21px"
-              mb={["5px", ""]}
-            >
-              <Flex alignItems="center">
-                <Image
-                  src="/img/moneyIcon.png"
-                  width={17}
-                  height={23}
-                  objectFit="cover"
-                  alt="Menu Dallas Dinheiro"
-                  style={{
-                    minHeight: 23,
-                  }}
-                />
-
-                <Text ml="5px" fontSize="12px">
-                  Pedido mínimo{" "}
-                  <Text as="b">{moneyFormat.format(data?.valor_minimo)}</Text>
+                  {data?.nome}
                 </Text>
+                <HStack spacing={3}>
+                  <StatusStore status={getOpened(data)} />
+                  <HStack spacing={1}>
+                    <Stars data={data} subdomain={subdomain} />
+                  </HStack>
+                </HStack>
               </Flex>
-
-              {data?.frase_tempo_buscar && (
-                <Flex
-                  alignItems="center"
-                  ml={["15px", "22px"]}
-                  mb={["5px", ""]}
+              {data?.frase_home && (
+                <Text
+                  fontSize="sm"
+                  color="gray.600"
+                  maxW="3xl"
+                  lineHeight="1.6"
                 >
-                  <Image
-                    src="/img/clockIcon.png"
-                    width={17}
-                    height={17}
-                    objectFit="cover"
-                    alt="Menu Dallas Dinheiro"
-                    style={{
-                      minHeight: 17,
-                    }}
-                  />
+                  {data.frase_home}
+                </Text>
+              )}
+            </Stack>
 
-                  <Text ml="5px" fontSize="12px">
-                    {data?.frase_tempo_buscar}
-                  </Text>
-                </Flex>
+            <Wrap spacing={3} justify={{ base: "center", md: "flex-start" }}>
+              {whatsappHref && (
+                <WrapItem>
+                  <IconButton
+                    {...iconButtonStyles}
+                    aria-label="Falar no WhatsApp"
+                    borderColor="primary"
+                    color="primary"
+                    icon={<FaWhatsapp size={18} />}
+                    as="a"
+                    href={whatsappHref}
+                    target="_blank"
+                    _hover={{ bg: "primary", color: "white" }}
+                  />
+                </WrapItem>
               )}
 
-              {data?.frase_tempo_delivery && (
-                <Flex
-                  alignItems="center"
-                  ml={["15px", "22px"]}
-                  mb={["5px", ""]}
-                >
-                  <Image
-                    src="/img/motoIcon.png"
-                    width={17}
-                    height={12}
-                    objectFit="cover"
-                    alt="Menu Dallas Dinheiro"
-                    style={{
-                      minHeight: 12,
-                    }}
+              {phoneHref && (
+                <WrapItem>
+                  <IconButton
+                    {...iconButtonStyles}
+                    aria-label="Ligação"
+                    borderColor="primary"
+                    color="primary"
+                    icon={<FaPhone size={16} />}
+                    as="a"
+                    href={phoneHref}
+                    _hover={{ bg: "primary", color: "white" }}
                   />
-
-                  <Text ml="5px" fontSize="12px">
-                    {data?.frase_tempo_delivery}
-                  </Text>
-                </Flex>
+                </WrapItem>
               )}
-            </Flex>
-            <Text
-              textAlign="center"
-              mt="17px"
-              color="#000"
-              fontSize="12px"
-              fontWeight={400}
-              letterSpacing="0.5px"
-            >
-              {data?.endereco}, {data?.numero} - {data?.bairro}, {data?.cidade}/
-              {data?.estado}
+
+              <WrapItem>
+                <IconButton
+                  {...iconButtonStyles}
+                  aria-label="Ver rotas"
+                  borderColor="primary"
+                  color="primary"
+                  icon={<FaMapMarkerAlt size={18} />}
+                  as="a"
+                  href={mapsHref}
+                  target="_blank"
+                  _hover={{ bg: "primary", color: "white" }}
+                />
+              </WrapItem>
+
+              {data?.instagram && (
+                <WrapItem>
+                  <IconButton
+                    {...iconButtonStyles}
+                    aria-label="Instagram"
+                    borderColor="primary"
+                    color="primary"
+                    icon={<FaInstagram size={18} />}
+                    as="a"
+                    href={data.instagram}
+                    target="_blank"
+                    _hover={{ bg: "primary", color: "white" }}
+                  />
+                </WrapItem>
+              )}
+
+              {data?.facebook && (
+                <WrapItem>
+                  <IconButton
+                    {...iconButtonStyles}
+                    aria-label="Facebook"
+                    borderColor="primary"
+                    color="primary"
+                    icon={<FaFacebook size={18} />}
+                    as="a"
+                    href={data.facebook}
+                    target="_blank"
+                    _hover={{ bg: "primary", color: "white" }}
+                  />
+                </WrapItem>
+              )}
+
+              <WrapItem>
+                <Menu isLazy>
+                  <MenuButton
+                    as={IconButton}
+                    {...iconButtonStyles}
+                    borderColor="primary"
+                    color="primary"
+                    aria-label="Compartilhar"
+                    icon={<MdShare size={20} />}
+                    _hover={{ bg: "primary", color: "white" }}
+                  />
+                  <MenuList p={4}>
+                    <InlineShareButtons
+                      config={{
+                        alignment: "center",
+                        color: "social",
+                        enabled: true,
+                        networks: [
+                          "whatsapp",
+                          "linkedin",
+                          "messenger",
+                          "facebook",
+                          "twitter",
+                        ],
+                        padding: 8,
+                        radius: 8,
+                        show_total: false,
+                        size: 40,
+                        url: shareUrl,
+                      }}
+                    />
+                  </MenuList>
+                </Menu>
+              </WrapItem>
+
+              {isStorePage && (
+                <>
+                  <WrapItem>
+                    <IconButton
+                      {...iconButtonStyles}
+                      borderColor="primary"
+                      color="primary"
+                      aria-label="Sobre a loja"
+                      icon={<MdInfo size={20} />}
+                      as={Link}
+                      href="/sobre"
+                    />
+                  </WrapItem>
+                  <WrapItem>
+                    <IconButton
+                      {...iconButtonStyles}
+                      borderColor="primary"
+                      color="primary"
+                      aria-label="Avaliações"
+                      icon={<MdMessage size={20} />}
+                      as={Link}
+                      href="/avaliacoes"
+                    />
+                  </WrapItem>
+                </>
+              )}
+            </Wrap>
+          </Stack>
+        </Stack>
+
+        <SimpleGrid
+          columns={{ base: 1, md: 3 }}
+          spacing={{ base: 5, md: 6 }}
+          mt={{ base: 8, md: 10 }}
+          w="100%"
+        >
+          <Box
+            p={{ base: 5, md: 6 }}
+            borderRadius="2xl"
+            bg="neutral.50"
+            border="1px solid"
+            borderColor="neutral.100"
+            textAlign="left"
+          >
+            <Text fontSize="xs" textTransform="uppercase" color="gray.500" mb={1}>
+              Pedido mínimo
             </Text>
-            <Box w="75px" m="0px auto" mt="17px">
-              <StatusStore status={getOpened(data)} />
-            </Box>
-          </>
+            <Text fontWeight={700} fontSize="lg">
+              {moneyFormat.format(data?.valor_minimo || 0)}
+            </Text>
+            {data?.frase_tempo_buscar && (
+              <Text fontSize="sm" color="gray.600" mt={2}>
+                {data.frase_tempo_buscar}
+              </Text>
+            )}
+          </Box>
+
+          <Box
+            p={{ base: 5, md: 6 }}
+            borderRadius="2xl"
+            bg="neutral.50"
+            border="1px solid"
+            borderColor="neutral.100"
+            textAlign="left"
+          >
+            <Text fontSize="xs" textTransform="uppercase" color="gray.500" mb={1}>
+              Entrega
+            </Text>
+            <Text fontWeight={700} fontSize="lg">
+              {data?.frase_tempo_delivery || "Consulte disponibilidade"}
+            </Text>
+            <Text fontSize="sm" color="gray.600" mt={3}>
+              Atendimento de {data?.hora_abre} às {data?.hora_fecha}
+            </Text>
+          </Box>
+
+          <Box
+            p={{ base: 5, md: 6 }}
+            borderRadius="2xl"
+            bg="neutral.50"
+            border="1px solid"
+            borderColor="neutral.100"
+            textAlign="left"
+          >
+            <Text fontSize="xs" textTransform="uppercase" color="gray.500" mb={1}>
+              Endereço
+            </Text>
+            <Text fontWeight={700} fontSize="lg">
+              {data?.endereco}, {data?.numero}
+            </Text>
+            <Text fontSize="sm" color="gray.600" mt={2}>
+              {data?.bairro} - {data?.cidade}/{data?.estado}
+            </Text>
+          </Box>
+        </SimpleGrid>
+
+        {!isStorePage && (
+          <Flex justify="center" mt={10}>
+            <Link href="/lista">
+              <Button variant="btnDallas" px={10} py={6} color="white" borderRadius="full">
+                Ver cardápio completo
+              </Button>
+            </Link>
+          </Flex>
         )}
       </Box>
     </Box>

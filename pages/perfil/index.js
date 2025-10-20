@@ -1,10 +1,10 @@
 import Head from "next/head";
 import React, { useEffect, useState } from "react";
 
-import { NavbarOrder } from "../../components/NavbarOrder";
+import Navbar from "../../components/Navbar/Navbar";
 import { isLogged, userDataLogged } from "../../utils/auth";
 import { RegisterForm } from "../../components/RegisterForm";
-import { Container } from "@chakra-ui/react";
+import { Box, Container } from "@chakra-ui/react";
 import { ProfileContent } from "../../components/ProfileContent";
 import url from "url";
 
@@ -51,24 +51,37 @@ function Perfil({ data, subdomain }) {
 
       {!loading && (
         <>
-          <NavbarOrder text="Perfil" data={data} />
+          <Navbar isHome={false} data={data} subdomain={subdomain} />
 
-          <Container
-            maxW="100%"
-            centerContent
-            mt={["105px", "100px"]}
-            mb="30px"
-          >
-            {!isLoggedState ? (
-              <RegisterForm data={data} setIsLoggedState={setIsLoggedState} />
-            ) : (
-              <ProfileContent
-                data={data}
-                user={user}
-                setIsLoggedState={setIsLoggedState}
-              />
-            )}
-          </Container>
+          <Box bg="neutral.50" minH="100vh" pt={["90px", "110px"]} pb="60px">
+            <Container
+              maxW="lg"
+              centerContent
+              px={[4, 6]}
+            >
+              <Box
+                w="100%"
+                bg="white"
+                borderRadius="32px"
+                boxShadow="0px 24px 60px rgba(24, 23, 43, 0.12)"
+                border="1px solid rgba(108, 78, 245, 0.08)"
+                p={{ base: 6, md: 10 }}
+              >
+                {!isLoggedState ? (
+                  <RegisterForm
+                    data={data}
+                    setIsLoggedState={setIsLoggedState}
+                  />
+                ) : (
+                  <ProfileContent
+                    data={data}
+                    user={user}
+                    setIsLoggedState={setIsLoggedState}
+                  />
+                )}
+              </Box>
+            </Container>
+          </Box>
         </>
       )}
     </>
