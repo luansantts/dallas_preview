@@ -1,11 +1,15 @@
 import axios from 'axios';
+import { getBasicAuthCredentials } from './utils/getBasicAuth';
+
+const authCredentials = getBasicAuthCredentials();
 
 const api_next = axios.create({
   baseURL: '/api',
-  auth: {
-    username: 'testserver',
-    password: 'testserver'
-  },
+  ...(authCredentials
+    ? {
+        auth: authCredentials,
+      }
+    : {}),
   headers: {
     'Access-Control-Allow-Origin': '*',
     accept: 'application/json',

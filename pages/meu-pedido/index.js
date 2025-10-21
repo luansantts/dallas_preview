@@ -5,6 +5,7 @@ import { OrderContext } from "../../components/OrderContext";
 import url from "url";
 import Navbar from "../../components/Navbar/Navbar";
 import { Box, Container, Text } from "@chakra-ui/react";
+import { getBasicAuthHeader } from "../../utils/getBasicAuth";
 
 function meuPedido({ data, subdomain }) {
   const [loading, setLoading] = useState(true);
@@ -68,12 +69,7 @@ export async function getServerSideProps(context) {
 
   if (subdomain != process.env.NEXT_PUBLIC_BASE_URL_NAME_BASE_DOMAIN) {
     try {
-      const username = "testserver";
-      const password = "testserver";
-
-      const headers = new Headers({
-        Authorization: `Basic ${btoa(username + ":" + password)}`,
-      });
+      const headers = new Headers(getBasicAuthHeader());
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}home/${subdomain}`,
