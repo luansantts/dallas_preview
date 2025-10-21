@@ -1,4 +1,8 @@
 const isDev = process.env.NODE_ENV !== "production";
+const useMockApi =
+  process.env.NEXT_PUBLIC_USE_MOCK_API &&
+  process.env.NEXT_PUBLIC_USE_MOCK_API.toLowerCase() === "true";
+const shouldUseMockRoutes = isDev || useMockApi;
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -10,7 +14,7 @@ const nextConfig = {
     ],
   },
   async rewrites() {
-    if (!isDev) {
+    if (!shouldUseMockRoutes) {
       return [];
     }
 

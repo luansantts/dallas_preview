@@ -1,34 +1,74 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Dallas Menu
 
-## Getting Started
+Interface em Next.js para o cardápio digital da rede Dallas. O projeto consome dados do backend da Dallas, mas também possui mocks locais para homologação visual.
 
-First, run the development server:
+## Requisitos
 
-```bash
-npm run dev
-# or
-yarn dev
+- Node.js 18+
+- npm 9+ ou yarn 1.22+
+
+## Instalação
+
+1. Instale as dependências:
+
+   ```bash
+   npm install
+   ```
+
+2. Configure o arquivo `.env.local` (ver seção abaixo).
+
+3. Execute em desenvolvimento:
+
+   ```bash
+   npm run dev
+   ```
+
+## Variáveis de ambiente
+
+| Variável | Descrição |
+| --- | --- |
+| `NEXT_PUBLIC_BACKEND_BASE_URL` | URL base para o backend real **ou** `/` para usar as rotas mockadas. |
+| `NEXT_PUBLIC_BASE_URL` | URL pública do site (usada nos redirects). |
+| `NEXT_PUBLIC_BASE_URL_DOMAIN` | Domínio raiz (ex.: `localhost:3000`). |
+| `NEXT_PUBLIC_BASE_URL_NAME_BASE_DOMAIN` | Subdomínio que deve cair na home “genérica”. |
+| `NEXT_PUBLIC_USE_MOCK_API` | `true` para usar os JSON de `public/json` em qualquer ambiente. |
+| `NEXT_PUBLIC_API_USER` / `NEXT_PUBLIC_API_PASS` (opcional) | Usuário e senha para Basic Auth, se o backend exigir (expostos no front). |
+
+> :information_source: As variáveis `NEXT_PUBLIC_API_USER` e `NEXT_PUBLIC_API_PASS` ficam embutidas no bundle cliente. Use apenas credenciais específicas para ambientes de teste.
+
+Exemplo de `.env.local` para homologação com mock:
+
+```env
+NEXT_PUBLIC_BACKEND_BASE_URL=/
+NEXT_PUBLIC_BASE_URL=https://dallaspreview.netlify.app
+NEXT_PUBLIC_BASE_URL_DOMAIN=dallaspreview.netlify.app
+NEXT_PUBLIC_BASE_URL_NAME_BASE_DOMAIN=dallaspreview
+NEXT_PUBLIC_USE_MOCK_API=true
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Quando `NEXT_PUBLIC_USE_MOCK_API=true`, o `next.config.js` expõe os seguintes endpoints, servindo os arquivos de `public/json`:
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+- `/home/:subdomain`
+- `/:userId/grupodeproduto`
+- `/:userId/produtos`
+- `/:userId/promocao`
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+Assim, o layout atualizado pode ser homologado sem depender do backend.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+Para conectar no backend real, basta:
 
-## Learn More
+1. Definir `NEXT_PUBLIC_USE_MOCK_API=false` (ou remover a variável).
+2. Apontar `NEXT_PUBLIC_BACKEND_BASE_URL` para a URL real, ex.: `https://api-hml.dallas.com/`.
+3. Informar as credenciais via `API_USER`/`API_PASS` (se necessário).
 
-To learn more about Next.js, take a look at the following resources:
+## Rotina de deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Ajuste as variáveis no provedor de hospedagem (Netlify/Vercel).
+2. Faça `npm run build` para validar localmente.
+3. Suba as mudanças no repositório e gere o deploy.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+> :warning: As mudanças recentes alteram apenas o **design** da página de produto. Nenhuma regra de negócio (cálculo de valores, adicionais, carrinho etc.) foi modificada.
 
-## Deploy on Vercel
+## Dúvidas
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Em caso de dúvidas sobre os mocks ou para conectar a outro backend, consulte o time de desenvolvimento ou abra uma issue no repositório.
